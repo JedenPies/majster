@@ -51,8 +51,8 @@ System rozdziela warstwę komunikacji z użytkownikiem od logiki orkiestracji i 
 ## 🗺️ Roadmapa
 
 - [x] **Etap 0:** Inicjalizacja repozytorium i założenia architektoniczne
-- [ ] **Etap 1 (MVP):** Szkielet Spring Boot + Spring AI (OpenRouter) spięty z botem Discorda (JDA) oraz pamięcią per kanał/wątek
-- [ ] **Etap 2 (Narzędzia):** Implementacja pierwszych narzędzi (`@Tool`) i test wywoływania funkcji zewnętrznych
+- [x] **Etap 1 (MVP):** Szkielet Spring Boot + Spring AI (OpenRouter) spięty z botem Discorda (JDA) oraz pamięcią per kanał/wątek
+- [x] **Etap 2 (Narzędzia):** Implementacja pierwszych narzędzi (`@Tool`) i test wywoływania funkcji zewnętrznych
 - [ ] **Etap 3 (Allegro Research):** Integracja z Allegro REST API oraz wieloetapowy potok *Wyszukiwanie → Ekstrakcja specyfikacji → Ocena opłacalności*
 - [ ] **Etap 4 (Automatyzacja i kolejne kanały):** Cykliczne zadania w tle, powiadomienia oraz opcjonalny adapter pod Home Assistant / WhatsApp
 
@@ -61,7 +61,7 @@ System rozdziela warstwę komunikacji z użytkownikiem od logiki orkiestracji i 
 ## 🚀 Uruchomienie (docelowe)
 
 > [!IMPORTANT]
-> Bot filtruje przychodzące wiadomości na podstawie `DISCORD_ALLOWED_USER_ID`, aby zablokować dostęp osobom nieuprawnionym do wykonywania narzędzi (`@Tool`).
+> Bot filtruje przychodzące wiadomości na podstawie `DISCORD_ALLOWED_USER_IDS`, aby zablokować dostęp osobom nieuprawnionym do wykonywania narzędzi (`@Tool`). Zmienna przyjmuje listę ID rozdzielonych przecinkami, dzięki czemu bot może nasłuchiwać więcej niż jednego użytkownika Discorda.
 
 ### 1. Zmienne środowiskowe
 
@@ -69,7 +69,7 @@ Przed uruchomieniem aplikacji zdefiniuj wymagane zmienne środowiskowe (lub zapi
 
 ```bash
 export DISCORD_BOT_TOKEN="twoj_token_bota_discord"
-export DISCORD_ALLOWED_USER_ID="twoje_id_uzytkownika"
+export DISCORD_ALLOWED_USER_IDS="id_uzytkownika_1,id_uzytkownika_2"
 export OPENROUTER_API_KEY="twoj_klucz_openrouter"
 ```
 

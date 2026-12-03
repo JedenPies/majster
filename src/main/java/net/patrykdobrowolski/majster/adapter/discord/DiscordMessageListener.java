@@ -8,19 +8,41 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Component
 public class DiscordMessageListener extends ListenerAdapter {
 
     private static final Logger log = LoggerFactory.getLogger(DiscordMessageListener.class);
+    private static final String PLACEHOLDER_USER_ID = "twoje_id_uzytkownika";
 
     private final OrchestratorService orchestratorService;
-    private final String allowedUserId;
+    private final Set<String> allowedUserIds;
 
     public DiscordMessageListener(
             OrchestratorService orchestratorService,
-            @Value("${discord.allowed-user-id}") String allowedUserId) {
+            @Value("${discord.allowed-user-ids}") String allowedUserIds) {
         this.orchestratorService = orchestratorService;
-        this.allowedUserId = allowedUserId;
+        this.allowedUserIds = parseAllowedUserIds(allowedUserIds);
+    }
+
+    /**
+     * Parsuje konfigurację dozwolonych użytkowników z wartości rozdzielonej przecinkami
+     * (np. "123456789012345678,987654321098765432"), umożliwiając nasłuchiwanie
+     * przez bota na więcej niż jednego użytkownika Discorda.
+     */
+    private static Set<String> parseAllowedUserIds(String rawAllowedUserIds) {
+        if (rawAllowedUserIds == null || rawAllowedUserIds.isBlank()) {
+            return Set.of();
+        }
+
+        return Arrays.stream(rawAllowedUserIds.split(","))
+                .map(String::trim)
+                .filter(id -> !id.isBlank())
+                .filter(id -> !id.equals(PLACEHOLDER_USER_ID))
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     @Override
@@ -32,15 +54,15 @@ public class DiscordMessageListener extends ListenerAdapter {
 
         String authorId = event.getAuthor().getId();
 
-        // Filtrowanie użytkowników na podstawie konfiguracji bezpieczeństwa (DISCORD_ALLOWED_USER_ID)
-        if (allowedUserId != null && !allowedUserId.isBlank() && !allowedUserId.equals("twoje_id_uzytkownika")) {
-            if (!authorId.equals(allowedUserId)) {
-                log.warn("Zablokowano zapytanie od nieautoryzowanego użytkownika: {} ({})", 
-                        event.getAuthor().getName(), authorId);
-                return;
-            }
-        } else {
-            log.warn("DISCORD_ALLOWED_USER_ID nie jest ustawiony! Bot ignoruje wiadomości dla bezpieczeństwa.");
+        // Filtrowanie użytkowników na podstawie konfiguracji bezpieczeństwa (DISCORD_ALLOWED_USER_IDS)
+        if (allowedUserIds.isEmpty()) {
+            log.warn("DISCORD_ALLOWED_USER_IDS nie jest ustawiony! Bot ignoruje wiadomości dla bezpieczeństwa.");
+            return;
+        }
+
+        if (!allowedUserIds.contains(authorId)) {
+            log.warn("Zablokowano zapytanie od nieautoryzowanego użytkownika: {} ({})",
+                    event.getAuthor().getName(), authorId);
             return;
         }
 

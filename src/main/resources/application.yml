@@ -10,4 +10,9 @@ spring:
 
 discord:
   bot-token: ${DISCORD_BOT_TOKEN}
-  allowed-user-id: ${DISCORD_ALLOWED_USER_ID}
+  allowed-user-ids: ${DISCORD_ALLOWED_USER_IDS}
+
+weather:
+  default-latitude: 53.0138
+  default-longitude: 18.5984
+  timezone: Europe/Warsaw

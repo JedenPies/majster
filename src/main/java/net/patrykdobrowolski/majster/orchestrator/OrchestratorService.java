@@ -1,5 +1,6 @@
 package net.patrykdobrowolski.majster.orchestrator;
 
+import net.patrykdobrowolski.majster.tools.AITool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -9,6 +10,8 @@ import org.springframework.ai.chat.memory.InMemoryChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class OrchestratorService {
 
@@ -16,7 +19,7 @@ public class OrchestratorService {
 
     private final ChatClient chatClient;
 
-    public OrchestratorService(ChatClient.Builder chatClientBuilder) {
+    public OrchestratorService(ChatClient.Builder chatClientBuilder, List<AITool> tools) {
         ChatMemory chatMemory = MessageWindowChatMemory.builder()
                 .chatMemoryRepository(new InMemoryChatMemoryRepository())
                 .maxMessages(30)
@@ -25,6 +28,7 @@ public class OrchestratorService {
         this.chatClient = chatClientBuilder
                 .defaultSystem("Jesteś pomocnym asystentem o imieniu Majster. Pomagasz użytkownikowi w codziennych zadaniach, researchu i analizie. Odpowiadasz zwięźle, konkretnie i po polsku.")
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultTools(tools)
                 .build();
     }
 
