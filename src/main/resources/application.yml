@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: majster
+  ai:
+    openai:
+      base-url: https://openrouter.ai/api/v1
+      api-key: ${OPENROUTER_API_KEY}
+      chat:
+        model: google/gemini-2.5-flash-lite
+
+discord:
+  bot-token: ${DISCORD_BOT_TOKEN}
+  allowed-user-id: ${DISCORD_ALLOWED_USER_ID}

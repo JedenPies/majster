@@ -1,0 +1,7 @@
+spring:
+  ai:
+    openai:
+      api-key: mock-key
+discord:
+  bot-token: twoj_token_bota_discord
+  allowed-user-id: twoje_id_uzytkownika
