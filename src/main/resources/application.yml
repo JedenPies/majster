@@ -16,3 +16,7 @@ weather:
   default-latitude: 53.0138
   default-longitude: 18.5984
   timezone: Europe/Warsaw
+
+music-assistant:
+  base-url: ${MUSIC_ASSISTANT_URL}
+  token: ${MUSIC_ASSISTANT_TOKEN:}
