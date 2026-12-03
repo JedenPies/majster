@@ -1,61 +1,80 @@
-Majster
+# 🛠️ Majster
 
-Lokalny system wieloagentowy (Multi-Agent Orchestrator) zbudowany w oparciu o Spring Boot i Spring AI, wykorzystujący Discord jako główny interfejs konwersacyjny (ChatOps) do zlecania i monitorowania zadań.
+![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white)
+![Spring AI](https://img.shields.io/badge/Spring_AI-2.1-6DB33F?style=flat-square&logo=spring&logoColor=white)
+![Discord](https://img.shields.io/badge/Discord-JDA_6.7-5865F2?style=flat-square&logo=discord&logoColor=white)
+![Status](https://img.shields.io/badge/Status-In_Development-blue?style=flat-square)
 
-Projekt powstał jako środowisko do praktycznej eksploracji wzorców agentowych (pętle ReAct, wywoływanie narzędzi, ustrukturyzowane wyjścia, separacja ról oraz pamięć kontekstowa) oraz stopniowej automatyzacji codziennych zadań (m.in. research ofert w e-commerce, weryfikacja specyfikacji sprzętowych, logistyka domowa).
+> Lokalny system wieloagentowy (**Multi-Agent Orchestrator**) zbudowany w oparciu o **Spring Boot** i **Spring AI**, wykorzystujący **Discord** jako główny interfejs konwersacyjny (*ChatOps*) do zlecania i monitorowania zadań.
 
-Założenia architektoniczne
+Projekt powstał jako środowisko do praktycznej eksploracji wzorców agentowych (pętle ReAct, wywoływanie narzędzi `@Tool`, *Structured Output*, separacja ról oraz pamięć kontekstowa) oraz stopniowej automatyzacji codziennych zadań — m.in. researchu ofert w e-commerce, weryfikacji specyfikacji sprzętowych czy logistyki domowej.
 
-System rozdziela warstwę komunikacji z użytkownikiem od logiki orkiestracji i wyspecjalizowanych agentów:
+---
 
-Interfejs (Adapter komunikatora):
+## 🏗️ Założenia architektoniczne
 
-Na pierwszym etapie: Discord (biblioteka JDA). Każdy kanał lub wątek (Thread) mapowany jest na osobne conversationId, co zapewnia naturalną izolację kontekstu dla niezależnych zadań.
+System rozdziela warstwę komunikacji z użytkownikiem od logiki orkiestracji i wyspecjalizowanych agentów w oparciu o architekturę **portów i adapterów**:
 
-Architektura portu/adaptera pozwala w przyszłości podpiąć inne kanały (np. WhatsApp bridge, REST API, webhooki Home Assistanta) bez zmian w logice agentów.
+```text
+[ Discord (JDA) ] ──▶ [ Orchestrator (Spring AI) ] ──┬──▶ [ Agent: Search / Fetcher ] ──▶ Allegro API
+                                                     ├──▶ [ Agent: Spec Extractor ]
+                                                     └──▶ [ Agent: Evaluator / QA ]
+```
 
-Orkiestrator (Spring AI):
+1. **Interfejs (Adapter komunikatora):**
+   * **Na pierwszym etapie — Discord (JDA):** Każdy kanał lub wątek (`Thread`) mapowany jest na osobne `conversationId`, co zapewnia naturalną izolację kontekstu dla niezależnych zadań.
+   * **Rozszerzalność:** Odseparowanie logiki domenowej pozwala w przyszłości podpiąć kolejne kanały (np. WhatsApp bridge, REST API, webhooki Home Assistanta) bez ingerencji w rdzeń agentów.
+2. **Orkiestrator (Spring AI):**
+   * Zarządza przepływem zadań, stanem sesji oraz wyborem odpowiedniego modelu LLM (routing przez **OpenRouter** — tańsze modele do prostego parsowania, modele czołowe do planowania i złożonej analizy).
+   * Wymusza twarde kontrakty między krokami przy użyciu *Structured Output* (mapowanie odpowiedzi modeli bezpośrednio na rekordy Javy).
+3. **Zespół wyspecjalizowanych agentów i narzędzi (`@Tool`):**
+   * **Search / Fetcher:** Integracje z zewnętrznymi API (np. Allegro REST API) pobierające surowe dane.
+   * **Extractor / Normalizer:** Wyciąganie ustrukturyzowanych parametrów technicznych z nieuporządkowanych opisów i wykrywanie niespójności (*red flags*).
+   * **Evaluator / Reviewer:** Krytyczna ocena zebranych danych względem zdefiniowanych kryteriów użytkownika (wzorzec świeżego kontekstu bez historii prób i błędów autora).
 
-Zarządza przepływem zadań, stanem sesji oraz wyborem odpowiedniego modelu LLM (routing przez OpenRouter – tańsze modele do prostego parsowania, modele czołowe do planowania i złożonej analizy).
+---
 
-Wymusza twarde kontrakty między krokami przy użyciu Structured Output (mapowanie odpowiedzi modeli bezpośrednio na rekordy Javy).
+## 🧰 Planowany stos technologiczny
 
-Zespół wyspecjalizowanych agentów i narzędzi (@Tool):
+| Warstwa | Technologia | Rola w systemie |
+| :--- | :--- | :--- |
+| **Język** | `Java 21+` | Rekordy, pattern matching, wirtualne wątki |
+| **Framework** | `Spring Boot 4.2` | Rdzeń aplikacji, konfiguracja, harmonogramy |
+| **Warstwa AI** | `Spring AI 2.1` | `ChatClient`, Session API, `@Tool`, *Structured Output* |
+| **Bramka LLM** | `OpenRouter` | Dostęp do wielu modeli przez API kompatybilne z OpenAI |
+| **Komunikator** | `Discord (JDA)` | Interfejs konwersacyjny (ChatOps) i izolacja wątków |
+| **Infrastruktura** | `Proxmox VE` / `Docker` | Docelowe środowisko uruchomieniowe w domowym homelabie |
 
-Search / Fetcher: Integracje z zewnętrznymi API (np. Allegro REST API) pobierające surowe dane.
+---
 
-Extractor / Normalizer: Wyciąganie ustrukturyzowanych parametrów technicznych z nieuporządkowanych opisów i wykrywanie niespójności (red flags).
+## 🗺️ Roadmapa
 
-Evaluator / Reviewer: Krytyczna ocena zebranych danych względem zdefiniowanych kryteriów użytkownika (wzorzec świeżego kontekstu bez historii prób i błędów autora).
+- [x] **Etap 0:** Inicjalizacja repozytorium i założenia architektoniczne
+- [ ] **Etap 1 (MVP):** Szkielet Spring Boot + Spring AI (OpenRouter) spięty z botem Discorda (JDA) oraz pamięcią per kanał/wątek
+- [ ] **Etap 2 (Narzędzia):** Implementacja pierwszych narzędzi (`@Tool`) i test wywoływania funkcji zewnętrznych
+- [ ] **Etap 3 (Allegro Research):** Integracja z Allegro REST API oraz wieloetapowy potok *Wyszukiwanie → Ekstrakcja specyfikacji → Ocena opłacalności*
+- [ ] **Etap 4 (Automatyzacja i kolejne kanały):** Cykliczne zadania w tle, powiadomienia oraz opcjonalny adapter pod Home Assistant / WhatsApp
 
-Planowany stos technologiczny
+---
 
-Język: Java 21+
+## 🚀 Uruchomienie (docelowe)
 
-Framework: Spring Boot + Spring AI
+> [!IMPORTANT]
+> Bot filtruje przychodzące wiadomości na podstawie `DISCORD_ALLOWED_USER_ID`, aby zablokować dostęp osobom nieuprawnionym do wykonywania narzędzi (`@Tool`).
 
-Bramka LLM: OpenRouter (API kompatybilne z OpenAI)
+### 1. Zmienne środowiskowe
 
-Komunikator: Discord (JDA – Java Discord API)
+Przed uruchomieniem aplikacji zdefiniuj wymagane zmienne środowiskowe (lub zapisz je w lokalnym pliku `.env` ignorowanym przez Gita):
 
-Docelowe środowisko uruchomieniowe: Lokalny serwer homelab (Proxmox VE / Docker)
+```bash
+export DISCORD_BOT_TOKEN="twoj_token_bota_discord"
+export DISCORD_ALLOWED_USER_ID="twoje_id_uzytkownika"
+export OPENROUTER_API_KEY="twoj_klucz_openrouter"
+```
 
-Roadmapa
+### 2. Start aplikacji
 
-[x] Inicjalizacja repozytorium i założenia architektoniczne
-
-[ ] Etap 1 (MVP): Szkielet Spring Boot + Spring AI (OpenRouter) spięty z botem Discorda (JDA) oraz pamięcią per kanał/wątek
-
-[ ] Etap 2 (Narzędzia): Implementacja pierwszych narzędzi (@Tool) i test wywoływania funkcji zewnętrznych
-
-[ ] Etap 3 (Allegro Research): Integracja z Allegro REST API oraz wieloetapowy potok Wyszukiwanie -> Ekstrakcja specyfikacji -> Ocena opłacalności
-
-[ ] Etap 4 (Automatyzacja i kolejne kanały): Cykliczne zadania w tle, powiadomienia oraz opcjonalny adapter pod Home Assistant / WhatsApp
-
-Uruchomienie (docelowe)
-
-Projekt wymaga zdefiniowania następujących zmiennych środowiskowych:
-
-DISCORD_BOT_TOKEN=twoj_token_bota_discord
-DISCORD_ALLOWED_USER_ID=twoje_id_uzytkownika
-OPENROUTER_API_KEY=twoj_klucz_openrouter
+```bash
+./mvnw spring-boot:run
+```
