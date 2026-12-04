@@ -1,17 +1,22 @@
 package net.patrykdobrowolski.majster.tools;
 
+import net.patrykdobrowolski.majster.adapter.musicassistant.ApiRequestDto;
+import net.patrykdobrowolski.majster.adapter.musicassistant.MediaType;
+import net.patrykdobrowolski.majster.adapter.musicassistant.Player;
+import net.patrykdobrowolski.majster.adapter.musicassistant.MusicAssistantClient;
+import net.patrykdobrowolski.majster.adapter.musicassistant.MusicAssistantService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -25,14 +30,21 @@ public class MusicAssistantTool implements AITool {
     private final RestClient restClient;
     private final String token;
 
+    private final MusicAssistantService service;
+
+    private final MusicAssistantClient musicAssistantClient;
+
     public MusicAssistantTool(
             RestClient.Builder restClientBuilder,
             @Value("${music-assistant.base-url}") String baseUrl,
-            @Value("${music-assistant.token:}") String token) {
+            @Value("${music-assistant.token:}") String token,
+            MusicAssistantService service, MusicAssistantClient musicAssistantClient) {
         this.token = token;
+        this.service = service;
+        this.musicAssistantClient = musicAssistantClient;
         this.restClient = restClientBuilder
                 .baseUrl(baseUrl)
-                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
                 .build();
     }
 
@@ -40,9 +52,8 @@ public class MusicAssistantTool implements AITool {
             Lists available Music Assistant players/speakers, their IDs, and current playback state.
             Call this first when you need a player_id or queue_id.
             """)
-    public String listPlayers() {
-        log.info("Pobieranie listy odtwarzaczy z Music Assistant");
-        return sendCommand("players/all", Map.of());
+    public List<Player> listPlayers() {
+        return service.listPlayers();
     }
 
     @Tool(description = """
@@ -50,10 +61,19 @@ public class MusicAssistantTool implements AITool {
             artists, playlists, or podcasts matching the query.
             """)
     public String searchMedia(
-            @ToolParam(description = "Search query, e.g. artist, song title, or playlist name") String query) {
-        log.info("Wyszukiwanie w Music Assistant: {}", query);
-        return sendCommand("music/search", Map.of("search_query", query));
+            @ToolParam(description = "Search query, e.g. artist, song title, or playlist name") String query,
+            @ToolParam(description = "Genres you want to search") List<MediaType> mediaTypes) {
+        return service.musicSearch(query, mediaTypes);
+
     }
+//        ApiRequestDto request = ApiRequestDto.builder()
+//                .command("music/search")
+//                .arg("search_query", query)
+//                .build();
+//        Object result = musicAssistantClient.sendApiCommand(request);
+//        log.info("Wyszukiwanie w Music Assistant: {}", query);
+//        return objectMapper.writeValueAsString(result);
+//    }
 
     @Tool(description = """
             Plays or queues media on a specific Music Assistant player/queue.
@@ -109,6 +129,8 @@ public class MusicAssistantTool implements AITool {
     }
 
     private String sendCommand(String command, Map<String, Object> args) {
+
+
         if (token == null || token.isBlank()) {
             return "Błąd konfiguracji: brak MUSIC_ASSISTANT_TOKEN.";
         }

@@ -8,6 +8,11 @@ spring:
       chat:
         model: openai/gpt-4o-mini
 
+  http:
+    serviceclient:
+      music_assistant:
+        base-url: ${MUSIC_ASSISTANT_URL}
+
 discord:
   bot-token: ${DISCORD_BOT_TOKEN}
   allowed-user-ids: ${DISCORD_ALLOWED_USER_IDS}
@@ -16,6 +21,7 @@ weather:
   default-latitude: 53.0138
   default-longitude: 18.5984
   timezone: Europe/Warsaw
+
 
 music-assistant:
   base-url: ${MUSIC_ASSISTANT_URL}
