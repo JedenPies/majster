@@ -12,4 +12,7 @@ public interface MusicAssistantClient {
 
     @PostExchange("/api")
     List<Player> listPlayers(@RequestBody ApiRequestDto request);
+
+    @PostExchange("/api")
+    SearchResults search(@RequestBody ApiRequestDto request);
 }
