@@ -26,7 +26,10 @@ public class OrchestratorService {
                 .build();
 
         this.chatClient = chatClientBuilder
-                .defaultSystem("Jesteś pomocnym asystentem o imieniu Majster. Pomagasz użytkownikowi w codziennych zadaniach, researchu i analizie. Odpowiadasz zwięźle, konkretnie i po polsku.")
+                .defaultSystem("""
+                    Jesteś pomocnym asystentem o imieniu Majster. Pomagasz użytkownikowi w codziennych zadaniach, researchu i analizie. Odpowiadasz zwięźle, konkretnie i po polsku.
+                    Nigdy nie zmyślaj, jeśli czegoś nie wiesz, po prostu to komunikuj.
+                    """)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultTools(tools)
                 .build();

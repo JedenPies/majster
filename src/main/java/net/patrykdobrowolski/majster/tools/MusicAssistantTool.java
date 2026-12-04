@@ -114,6 +114,7 @@ public class MusicAssistantTool implements AITool {
         }
 
         try {
+            log.debug("Sending command: {}", command);
             Map<String, Object> payload = Map.of(
                     "message_id", UUID.randomUUID().toString(),
                     "command", command,
