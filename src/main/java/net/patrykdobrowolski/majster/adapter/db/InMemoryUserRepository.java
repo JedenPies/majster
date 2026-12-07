@@ -15,10 +15,12 @@ public class InMemoryUserRepository implements UserRepository {
 
     private static final UUID PATRYK_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
     private static final UUID ANIA_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
+    private static final UUID EVERYBODY_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     private static final Map<UUID, AppUser> USERS = Map.of(
             PATRYK_ID, new AppUser(PATRYK_ID, "Patryk", Role.ADMIN),
-            ANIA_ID, new AppUser(ANIA_ID, "Ania", Role.HOUSEHOLD_MEMBER)
+            ANIA_ID, new AppUser(ANIA_ID, "Ania", Role.HOUSEHOLD_MEMBER),
+            EVERYBODY_ID, new AppUser(EVERYBODY_ID, "Everybody", Role.HOUSEHOLD_MEMBER)
     );
 
     private final Map<String, UUID> discordIdentities;

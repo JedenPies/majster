@@ -27,11 +27,8 @@ public class OrchestratorService {
      * @param message treść wiadomości użytkownika
      * @return odpowiedź wygenerowana przez model LLM
      */
-    public String processMessage(String conversationId, String message, String authorId) {
+    public String processMessage(String conversationId, String message, AppUser caller) {
         log.info("Przetwarzanie wiadomości dla sesji {}: {}", conversationId, message);
-
-        AppUser caller = userRepository.findByDiscordUserId(authorId)
-                .orElseGet(() -> CallerContext.resolve(null));
 
         try {
             return this.chatClient.prompt()

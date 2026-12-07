@@ -1,11 +1,13 @@
 package net.patrykdobrowolski.majster.adapter.discord;
 
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.patrykdobrowolski.majster.orchestrator.OrchestratorService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.patrykdobrowolski.majster.security.AppUser;
+import net.patrykdobrowolski.majster.security.CallerContext;
+import net.patrykdobrowolski.majster.security.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -13,19 +15,22 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 public class DiscordMessageListener extends ListenerAdapter {
 
-    private static final Logger log = LoggerFactory.getLogger(DiscordMessageListener.class);
     private static final String PLACEHOLDER_USER_ID = "twoje_id_uzytkownika";
 
     private final OrchestratorService orchestratorService;
+    private final UserRepository userRepository;
     private final Set<String> allowedUserIds;
 
     public DiscordMessageListener(
             OrchestratorService orchestratorService,
+            UserRepository userRepository,
             @Value("${discord.allowed-user-ids}") String allowedUserIds) {
         this.orchestratorService = orchestratorService;
+        this.userRepository = userRepository;
         this.allowedUserIds = parseAllowedUserIds(allowedUserIds);
     }
 
@@ -93,8 +98,11 @@ public class DiscordMessageListener extends ListenerAdapter {
 
         log.info("Odebrano wiadomość od {} w kanale {}: {}", event.getAuthor().getName(), channelId, messageContent);
 
+        AppUser caller = userRepository.findByDiscordUserId(authorId)
+                .orElseGet(() -> CallerContext.resolve(null));
+
         // Wywołanie orkiestratora z przekazaniem ID kanału/wątku jako ID konwersacji (izolacja sesji pamięci)
-        String response = orchestratorService.processMessage(channelId, messageContent, event.getAuthor().getId());
+        String response = orchestratorService.processMessage(channelId, messageContent, caller);
 
         // Odesłanie odpowiedzi do tego samego kanału
         event.getChannel().sendMessage(response).queue(
