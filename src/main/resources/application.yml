@@ -1,3 +1,7 @@
+logging:
+  level:
+    net.patrykdobrowolski.majster: DEBUG
+
 spring:
   application:
     name: majster
@@ -7,6 +11,18 @@ spring:
       api-key: ${OPENROUTER_API_KEY}
       chat:
         model: openai/gpt-4o-mini
+    mcp:
+      client:
+        enabled: true
+        name: igor-mcp-client
+        version: 1.0.0
+        request-timeout: 30s
+        type: SYNC
+        streamable-http:
+          connections:
+            home-assistant:
+              url: ${home-assistant.base-url}
+              endpoint: /api/mcp
 
   http:
     serviceclient:
@@ -17,6 +33,10 @@ discord:
   bot-token: ${DISCORD_BOT_TOKEN}
   allowed-user-ids: ${DISCORD_ALLOWED_USER_IDS}
 
+home-assistant:
+  base-url: ${HA_URL}
+  token: ${HA_TOKEN}
+
 weather:
   default-latitude: 53.0138
   default-longitude: 18.5984
@@ -24,5 +44,12 @@ weather:
 
 
 music-assistant:
-  base-url: ${MUSIC_ASSISTANT_URL}
+
   token: ${MUSIC_ASSISTANT_TOKEN:}
+
+igor:
+  security:
+    discord-identities:
+      "420289804908101642": "11111111-1111-1111-1111-111111111111"
+#      "${DISCORD_USER_ID_ANIA:}": "22222222-2222-2222-2222-222222222222"
+

@@ -1,5 +1,6 @@
 package net.patrykdobrowolski.majster.adapter.discord;
 
+import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.patrykdobrowolski.majster.orchestrator.OrchestratorService;
@@ -52,6 +53,27 @@ public class DiscordMessageListener extends ListenerAdapter {
             return;
         }
 
+        if (event.getAuthor().isBot()) {
+            return;
+        }
+
+        boolean isDirectMessage = !event.isFromGuild();
+        boolean isMentioned = event.getMessage().getMentions().isMentioned(
+                event.getJDA().getSelfUser(),
+                Message.MentionType.USER
+        );
+        boolean isReplyToBot = event.getMessage().getReferencedMessage() != null
+                && event.getMessage().getReferencedMessage().getAuthor().equals(event.getJDA().getSelfUser());
+
+        if (!isDirectMessage && !isMentioned && !isReplyToBot) {
+            return;
+        }
+
+        // opcjonalnie: usuń sam tag <@BOT_ID> z treści promptu przed wysłaniem do LLM
+        String cleanPrompt = event.getMessage().getContentRaw()
+                .replaceAll("<@!?" + event.getJDA().getSelfUser().getId() + ">", "")
+                .trim();
+
         String authorId = event.getAuthor().getId();
 
         // Filtrowanie użytkowników na podstawie konfiguracji bezpieczeństwa (DISCORD_ALLOWED_USER_IDS)
@@ -72,7 +94,7 @@ public class DiscordMessageListener extends ListenerAdapter {
         log.info("Odebrano wiadomość od {} w kanale {}: {}", event.getAuthor().getName(), channelId, messageContent);
 
         // Wywołanie orkiestratora z przekazaniem ID kanału/wątku jako ID konwersacji (izolacja sesji pamięci)
-        String response = orchestratorService.processMessage(channelId, messageContent);
+        String response = orchestratorService.processMessage(channelId, messageContent, event.getAuthor().getId());
 
         // Odesłanie odpowiedzi do tego samego kanału
         event.getChannel().sendMessage(response).queue(

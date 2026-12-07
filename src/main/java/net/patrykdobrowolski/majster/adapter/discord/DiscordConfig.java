@@ -1,18 +1,16 @@
 package net.patrykdobrowolski.majster.adapter.discord;
 
+import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.requests.GatewayIntent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+@Slf4j
 @Configuration
 public class DiscordConfig {
-
-    private static final Logger log = LoggerFactory.getLogger(DiscordConfig.class);
 
     @Bean
     public JDA jda(
