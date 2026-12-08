@@ -1,10 +1,10 @@
 logging:
   level:
-    net.patrykdobrowolski.majster: DEBUG
+    net.patrykdobrowolski.igor: DEBUG
 
 spring:
   application:
-    name: majster
+    name: igor
   ai:
     openai:
       base-url: https://openrouter.ai/api/v1
@@ -41,11 +41,6 @@ weather:
   default-latitude: 53.0138
   default-longitude: 18.5984
   timezone: Europe/Warsaw
-
-
-music-assistant:
-
-  token: ${MUSIC_ASSISTANT_TOKEN:}
 
 igor:
   security:

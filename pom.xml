@@ -8,14 +8,15 @@
 		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>net.patrykdobrowolski.majster</groupId>
-	<artifactId>majster</artifactId>
+	<groupId>net.patrykdobrowolski.igor</groupId>
+	<artifactId>igor</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>majster</name>
-	<description>Multi-Agent Orchestrator</description>
+	<name>igor</name>
+	<description>Igor Home Assistant AI Helper</description>
 	<properties>
 		<java.version>21</java.version>
 		<spring-ai.version>2.1.0</spring-ai.version>
+		<lombok.version>1.18.48</lombok.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -47,7 +48,7 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<version>1.18.48</version>
+			<version>${lombok.version}</version>
 			<scope>provided</scope>
 		</dependency>
 
@@ -85,6 +86,19 @@
 
 	<build>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>

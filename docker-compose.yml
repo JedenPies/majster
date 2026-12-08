@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: igor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-igor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ustaw POSTGRES_PASSWORD w pliku .env}
+      POSTGRES_DB: ${POSTGRES_DB:-igor}
+    volumes:
+      # Named volume - dane przeżywają `docker compose down` (usuwa je dopiero `down -v`)
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # Dostęp do bazy tylko z lokalnej maszyny (np. z IDE)
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - igor-net
+
+  igor:
+    build: .
+    image: igor:latest
+    container_name: igor-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-igor}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-igor}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - igor-net
+
+volumes:
+  postgres_data:
+
+networks:
+  igor-net:
+    driver: bridge
