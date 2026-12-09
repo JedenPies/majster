@@ -5,6 +5,20 @@ logging:
 spring:
   application:
     name: igor
+  config:
+    # Lokalnie czyta ten sam plik .env, z którego korzysta docker-compose (w kontenerze go nie ma - stąd optional)
+    import: optional:file:.env[.properties]
+  datasource:
+    # Baza z docker-compose.yml (port 5432 wystawiony na 127.0.0.1).
+    # W kontenerze compose nadpisuje te wartości zmiennymi SPRING_DATASOURCE_*.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:igor}
+    username: ${POSTGRES_USER:igor}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schemat tworzony/aktualizowany przez Hibernate
+      ddl-auto: update
   ai:
     openai:
       base-url: https://openrouter.ai/api/v1

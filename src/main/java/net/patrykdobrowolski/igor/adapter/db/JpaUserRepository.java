@@ -1,7 +1,6 @@
 package net.patrykdobrowolski.igor.adapter.db;
 
 import net.patrykdobrowolski.igor.model.AppUser;
-import net.patrykdobrowolski.igor.model.Role;
 import net.patrykdobrowolski.igor.port.UserRepository;
 import org.springframework.stereotype.Repository;
 
@@ -11,21 +10,15 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
-public class InMemoryUserRepository implements UserRepository {
+public class JpaUserRepository implements UserRepository {
 
-    private static final UUID PATRYK_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
-    private static final UUID ANIA_ID = UUID.fromString("22222222-2222-2222-2222-222222222222");
-    private static final UUID EVERYBODY_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+    private final AppUserJpaRepository jpaRepository;
 
-    private static final Map<UUID, AppUser> USERS = Map.of(
-            PATRYK_ID, new AppUser(PATRYK_ID, "Patryk", Role.ADMIN),
-            ANIA_ID, new AppUser(ANIA_ID, "Ania", Role.HOUSEHOLD_MEMBER),
-            EVERYBODY_ID, new AppUser(EVERYBODY_ID, "Everybody", Role.HOUSEHOLD_MEMBER)
-    );
-
+    // Tymczasowo: powiązanie Discord ID -> użytkownik pozostaje w konfiguracji (docelowo osobna tabela).
     private final Map<String, UUID> discordIdentities;
 
-    public InMemoryUserRepository(UserSecurityProperties properties) {
+    public JpaUserRepository(AppUserJpaRepository jpaRepository, UserSecurityProperties properties) {
+        this.jpaRepository = jpaRepository;
         this.discordIdentities = properties.discordIdentities().entrySet().stream()
                 .filter(entry -> entry.getKey() != null && !entry.getKey().isBlank())
                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -33,7 +26,10 @@ public class InMemoryUserRepository implements UserRepository {
 
     @Override
     public Optional<AppUser> findById(UUID userId) {
-        return Optional.ofNullable(USERS.get(userId));
+        if (userId == null) {
+            return Optional.empty();
+        }
+        return jpaRepository.findById(userId).map(AppUserEntity::toDomain);
     }
 
     @Override
