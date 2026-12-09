@@ -57,9 +57,5 @@ weather:
   timezone: Europe/Warsaw
 
 igor:
-  security:
-    discord-identities:
-      "420289804908101642": "11111111-1111-1111-1111-111111111111"
-#      "${DISCORD_USER_ID_ANIA:}": "22222222-2222-2222-2222-222222222222"
   openai-api:
     token: ${IGOR_OPENAI_API_TOKEN:}

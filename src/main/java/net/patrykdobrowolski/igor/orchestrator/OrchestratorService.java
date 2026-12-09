@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.patrykdobrowolski.igor.model.AppUser;
 import net.patrykdobrowolski.igor.security.CallerContext;
-import net.patrykdobrowolski.igor.port.UserRepository;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.stereotype.Service;
@@ -15,7 +14,6 @@ import org.springframework.stereotype.Service;
 public class OrchestratorService {
 
     private final ChatClient chatClient;
-    private final UserRepository userRepository;
 
     /**
      * Procesuje wiadomość od użytkownika w ramach konkretnej konwersacji (np. kanału/wątku na Discordzie).

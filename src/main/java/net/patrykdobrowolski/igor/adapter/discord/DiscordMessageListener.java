@@ -6,6 +6,7 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.patrykdobrowolski.igor.orchestrator.OrchestratorService;
 import net.patrykdobrowolski.igor.model.AppUser;
+import net.patrykdobrowolski.igor.model.ExternalUserSource;
 import net.patrykdobrowolski.igor.security.CallerContext;
 import net.patrykdobrowolski.igor.port.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,10 +59,6 @@ public class DiscordMessageListener extends ListenerAdapter {
             return;
         }
 
-        if (event.getAuthor().isBot()) {
-            return;
-        }
-
         boolean isDirectMessage = !event.isFromGuild();
         boolean isMentioned = event.getMessage().getMentions().isMentioned(
                 event.getJDA().getSelfUser(),
@@ -98,7 +95,7 @@ public class DiscordMessageListener extends ListenerAdapter {
 
         log.info("Odebrano wiadomość od {} w kanale {}: {}", event.getAuthor().getName(), channelId, messageContent);
 
-        AppUser caller = userRepository.findByDiscordUserId(authorId)
+        AppUser caller = userRepository.findByExternalId(ExternalUserSource.DISCORD, authorId)
                 .orElseGet(() -> CallerContext.resolve(null));
 
         // Wywołanie orkiestratora z przekazaniem ID kanału/wątku jako ID konwersacji (izolacja sesji pamięci)

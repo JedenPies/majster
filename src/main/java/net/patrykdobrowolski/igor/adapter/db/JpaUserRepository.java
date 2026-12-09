@@ -1,30 +1,29 @@
 package net.patrykdobrowolski.igor.adapter.db;
 
+import jakarta.transaction.Transactional;
 import net.patrykdobrowolski.igor.model.AppUser;
+import net.patrykdobrowolski.igor.model.ExternalUserMapping;
+import net.patrykdobrowolski.igor.model.ExternalUserSource;
 import net.patrykdobrowolski.igor.port.UserRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Repository
 public class JpaUserRepository implements UserRepository {
 
     private final AppUserJpaRepository jpaRepository;
+    private final ExternalUserMappingJpaRepository externalUserMappingJpaRepository;
 
-    // Tymczasowo: powiązanie Discord ID -> użytkownik pozostaje w konfiguracji (docelowo osobna tabela).
-    private final Map<String, UUID> discordIdentities;
-
-    public JpaUserRepository(AppUserJpaRepository jpaRepository, UserSecurityProperties properties) {
+    public JpaUserRepository(AppUserJpaRepository jpaRepository,
+                              ExternalUserMappingJpaRepository externalUserMappingJpaRepository) {
         this.jpaRepository = jpaRepository;
-        this.discordIdentities = properties.discordIdentities().entrySet().stream()
-                .filter(entry -> entry.getKey() != null && !entry.getKey().isBlank())
-                .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+        this.externalUserMappingJpaRepository = externalUserMappingJpaRepository;
     }
 
     @Override
+    @Transactional
     public Optional<AppUser> findById(UUID userId) {
         if (userId == null) {
             return Optional.empty();
@@ -33,11 +32,14 @@ public class JpaUserRepository implements UserRepository {
     }
 
     @Override
-    public Optional<AppUser> findByDiscordUserId(String discordUserId) {
-        if (discordUserId == null || discordUserId.isBlank()) {
+    @Transactional
+    public Optional<AppUser> findByExternalId(ExternalUserSource userSource, String externalId) {
+        if (userSource == null || externalId == null || externalId.isBlank()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(discordIdentities.get(discordUserId))
-                .flatMap(this::findById);
+        return externalUserMappingJpaRepository.findByUserSourceAndExternalId(userSource, externalId)
+                .map(ExternalUserMappingEntity::toDomain)
+                .map(ExternalUserMapping::appUser);
     }
 }
+

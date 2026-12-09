@@ -12,3 +12,7 @@ spring:
 discord:
   bot-token: twoj_token_bota_discord
   allowed-user-ids: twoje_id_uzytkownika
+
+home-assistant:
+  base-url: http://some-url/
+  token: some-token
