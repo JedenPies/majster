@@ -1,0 +1,31 @@
+package net.patrykdobrowolski.igor.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Duration;
+
+@Configuration
+public class HomeAssistantMcpClientConfig {
+
+    @Bean
+    @ConditionalOnProperty(prefix = "igor.mcp.home-assistant", name = "enabled", havingValue = "true", matchIfMissing = true)
+    ResilientMcpToolCallbackProvider homeAssistantMcpProvider(
+            @Value("${igor.mcp.home-assistant.base-url}") String baseUrl,
+            @Value("${igor.mcp.home-assistant.endpoint:/api/mcp}") String endpoint,
+            @Value("${igor.mcp.home-assistant.token:}") String token,
+            @Value("${igor.mcp.connect-timeout:30s}") Duration connectTimeout,
+            @Value("${igor.mcp.request-timeout:30s}") Duration requestTimeout,
+            @Value("${igor.mcp.client-name:igor-mcp-client}") String clientName,
+            @Value("${igor.mcp.client-version:1.0.0}") String clientVersion
+    ) {
+        return new ResilientMcpToolCallbackProvider(
+                "home-assistant",
+                () -> McpClientsConfig.buildStreamableHttpClient("home-assistant", baseUrl, endpoint, token, connectTimeout, requestTimeout, clientName, clientVersion)
+        );
+    }
+
+
+}

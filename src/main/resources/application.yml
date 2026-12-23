@@ -27,16 +27,7 @@ spring:
         model: openai/gpt-4o-mini
     mcp:
       client:
-        enabled: true
-        name: igor-mcp-client
-        version: 1.0.0
-        request-timeout: 30s
-        type: SYNC
-        streamable-http:
-          connections:
-            home-assistant:
-              url: ${home-assistant.base-url}
-              endpoint: /api/mcp
+        enabled: false
 
   http:
     serviceclient:
@@ -57,5 +48,16 @@ weather:
   timezone: Europe/Warsaw
 
 igor:
+  mcp:
+    client-name: igor-mcp-client
+    client-version: 1.0.0
+    connect-timeout: 5s
+    request-timeout: 30s
+    home-assistant:
+      enabled: true
+      base-url: ${home-assistant.base-url}
+      endpoint: /api/mcp
+      token: ${home-assistant.token}
+
   openai-api:
     token: ${IGOR_OPENAI_API_TOKEN:}
