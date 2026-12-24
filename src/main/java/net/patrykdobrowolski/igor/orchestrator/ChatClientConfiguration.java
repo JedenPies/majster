@@ -1,11 +1,5 @@
 package net.patrykdobrowolski.igor.orchestrator;
 
-import net.patrykdobrowolski.igor.config.LoggingToolCallback;
-import net.patrykdobrowolski.igor.security.AccessControlService;
-import net.patrykdobrowolski.igor.security.AuthorizedToolCallback;
-import net.patrykdobrowolski.igor.tools.ClockTool;
-import net.patrykdobrowolski.igor.tools.WeatherTool;
-import net.patrykdobrowolski.igor.tools.WebFetchTool;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.session.DefaultSessionService;
 import org.springframework.ai.session.InMemorySessionRepository;
@@ -13,13 +7,8 @@ import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.session.compaction.TurnCountTrigger;
 import org.springframework.ai.session.compaction.WindowCompactionStrategy;
-import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-import java.util.Arrays;
-import java.util.List;
 
 @Configuration
 public class ChatClientConfiguration {
@@ -40,17 +29,8 @@ public class ChatClientConfiguration {
     @Bean
     ChatClient chatClient(
             ChatClient.Builder builder,
-            List<ToolCallbackProvider> mcpToolProviders,
-            AccessControlService accessControlService,
-            SessionService sessionService,
-            ClockTool dateTimeTools,
-            WeatherTool weatherTools,
-            WebFetchTool webFetchTools
+            SessionService sessionService
     ) {
-        ToolCallback[] securedMcpCallbacks = mcpToolProviders.stream().flatMap(e -> Arrays.stream(e.getToolCallbacks()))
-                .filter(tc -> !"assist_satellite__HassBroadcast".equals(tc.getToolDefinition().name()))
-                .map(cb -> new LoggingToolCallback(new AuthorizedToolCallback(cb, accessControlService)))
-                .toArray(ToolCallback[]::new);
 
         return builder
                 .defaultSystem(
@@ -62,7 +42,6 @@ public class ChatClientConfiguration {
                         .defaultAdvisors(SessionAdvisors.builder(sessionService)
                         .compaction(new TurnCountTrigger(20), WindowCompactionStrategy.builder().lastTurns(10).build())
                         .build())
-                .defaultTools(dateTimeTools, weatherTools, webFetchTools, securedMcpCallbacks)
                 .build();
     }
 }

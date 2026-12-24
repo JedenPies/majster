@@ -2,11 +2,16 @@ package net.patrykdobrowolski.igor.orchestrator;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.patrykdobrowolski.igor.ai.ScopedToolCallbackProvider;
 import net.patrykdobrowolski.igor.model.AppUser;
 import net.patrykdobrowolski.igor.security.CallerContext;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -14,6 +19,7 @@ import org.springframework.stereotype.Service;
 public class OrchestratorService {
 
     private final ChatClient chatClient;
+    private final List<ScopedToolCallbackProvider> toolProviders;
 
     /**
      * Procesuje wiadomość od użytkownika w ramach konkretnej konwersacji (np. kanału/wątku na Discordzie).
@@ -28,8 +34,14 @@ public class OrchestratorService {
     public String processMessage(String conversationId, String message, AppUser caller) {
         log.info("Przetwarzanie wiadomości dla sesji {}: {}", conversationId, message);
 
+        ToolCallback[] activeCallbacks = toolProviders.stream()
+                .filter(provider -> provider.isAllowedFor(caller.role()))
+                .flatMap(provider -> Arrays.stream(provider.getToolCallbacks()))
+                .toArray(ToolCallback[]::new);
+
         try {
             return this.chatClient.prompt()
+                    .tools((Object[]) activeCallbacks)
                     .user(message)
                     .advisors(SessionAdvisors.session(conversationId))
                     .toolContext(CallerContext.asToolContextMap(caller))

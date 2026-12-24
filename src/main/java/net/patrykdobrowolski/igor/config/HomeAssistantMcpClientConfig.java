@@ -1,14 +1,24 @@
 package net.patrykdobrowolski.igor.config;
 
+import lombok.RequiredArgsConstructor;
+import net.patrykdobrowolski.igor.ai.ResilientMcpToolCallbackProvider;
+import net.patrykdobrowolski.igor.security.AccessControlService;
+import net.patrykdobrowolski.igor.security.AuthorizedToolCallback;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 
 @Configuration
+@RequiredArgsConstructor
 public class HomeAssistantMcpClientConfig {
+
+    private final AccessControlService accessControlService;
 
     @Bean
     @ConditionalOnProperty(prefix = "igor.mcp.home-assistant", name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -21,9 +31,16 @@ public class HomeAssistantMcpClientConfig {
             @Value("${igor.mcp.client-name:igor-mcp-client}") String clientName,
             @Value("${igor.mcp.client-version:1.0.0}") String clientVersion
     ) {
+        Predicate<ToolCallback> haFilter =
+                tc -> !"assist_satellite__HassBroadcast".equals(tc.getToolDefinition().name());
+        UnaryOperator<ToolCallback> toolDecorator =
+                cb -> new LoggingToolCallback(new AuthorizedToolCallback(cb, accessControlService));
         return new ResilientMcpToolCallbackProvider(
                 "home-assistant",
-                () -> McpClientsConfig.buildStreamableHttpClient("home-assistant", baseUrl, endpoint, token, connectTimeout, requestTimeout, clientName, clientVersion)
+                () -> McpClientsConfig.buildStreamableHttpClient(
+                        "home-assistant", baseUrl, endpoint, token, connectTimeout, requestTimeout,
+                        clientName, clientVersion),
+                haFilter, toolDecorator
         );
     }
 
