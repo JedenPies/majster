@@ -23,6 +23,7 @@ services:
       - igor-net
 
   igor:
+
     build: .
     image: igor:latest
     container_name: igor-app

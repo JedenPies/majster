@@ -33,7 +33,7 @@ import net.patrykdobrowolski.igor.model.ExternalUserSource;
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE, staticName = "of")
 public class ExternalUserMappingEntity {
 
     @Id
@@ -51,11 +51,7 @@ public class ExternalUserMappingEntity {
     @JoinColumn(name = "app_user_id", nullable = false)
     private AppUserEntity appUser;
 
-    public static ExternalUserMappingEntity of(ExternalUserSource userSource, String externalId, AppUserEntity appUser) {
-        return new ExternalUserMappingEntity(null, userSource, externalId, appUser);
-    }
-
     public ExternalUserMapping toDomain() {
-        return new ExternalUserMapping(userSource, externalId, appUser.toDomain());
+        return new ExternalUserMapping(id, userSource, externalId, appUser.toDomain());
     }
 }

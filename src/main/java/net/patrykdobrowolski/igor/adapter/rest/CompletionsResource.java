@@ -30,7 +30,6 @@ public class CompletionsResource {
     private static final long MODEL_CREATED_AT = 1765045600L;
 
     private final String expectedBearerToken;
-    // Podmień na swój serwis / ChatClient (np. OrchestratorService)
     private final OrchestratorService orchestratorService;
     private final UserRepository userRepository;
 
@@ -124,7 +123,7 @@ public class CompletionsResource {
             return; // Tymczasowo ułatwia lokalne testy, gdy token nie jest jeszcze ustawiony
         }
         String expectedHeader = "Bearer " + expectedBearerToken;
-        if (authorization == null || !expectedHeader.equals(authorization)) {
+        if (!expectedHeader.equals(authorization)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or missing Bearer token");
         }
     }

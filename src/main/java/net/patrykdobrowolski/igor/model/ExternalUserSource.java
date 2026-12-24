@@ -2,5 +2,5 @@ package net.patrykdobrowolski.igor.model;
 
 public enum ExternalUserSource {
 
-    DISCORD
+    DISCORD, OPEN_AI_COMPLETIONS_API
 }

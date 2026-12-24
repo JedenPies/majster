@@ -26,6 +26,8 @@ import java.util.UUID;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class AppUserEntity {
 
+    public static final UUID GUETS_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
+
     @Id
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;

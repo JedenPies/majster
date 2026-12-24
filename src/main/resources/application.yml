@@ -17,8 +17,10 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      # Schemat tworzony/aktualizowany przez Hibernate
-      ddl-auto: update
+      # Schemat tworzony/aktualizowany przez Liquibase - Hibernate tylko waliduje zgodność encji
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
   ai:
     openai:
       base-url: https://openrouter.ai/api/v1
@@ -28,6 +30,10 @@ spring:
     mcp:
       client:
         enabled: false
+#        name: igor-mcp-client
+#        version: 1.0.0
+#        request-timeout: 30s
+#        type: SYNC
 
   http:
     serviceclient:

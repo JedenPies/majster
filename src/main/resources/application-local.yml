@@ -3,10 +3,13 @@
 # OpenAI/OpenRouter) pozostaje bez zmian i nadal czytana jest z pliku .env.
 spring:
   datasource:
-    url: jdbc:h2:mem:igor;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:igor;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
     username: sa
     password: ""
     driver-class-name: org.h2.Driver
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      # Schemat tworzony przez Liquibase - Hibernate tylko waliduje zgodność encji
+      ddl-auto: validate
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
