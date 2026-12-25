@@ -5,8 +5,10 @@ import org.springframework.ai.mcp.customizer.McpClientCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
-@Configuration
+//@Configuration
+@Profile("!no-ha")
 public class HomeAssistantMcpConfig {
 
     @Bean

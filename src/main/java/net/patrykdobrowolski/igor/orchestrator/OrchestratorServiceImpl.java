@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.patrykdobrowolski.igor.ai.ScopedToolCallbackProvider;
 import net.patrykdobrowolski.igor.model.AppUser;
+import net.patrykdobrowolski.igor.port.OrchestratorService;
 import net.patrykdobrowolski.igor.security.CallerContext;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.session.advisor.SessionAdvisors;
@@ -16,7 +17,7 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class OrchestratorService {
+public class OrchestratorServiceImpl implements OrchestratorService {
 
     private final ChatClient chatClient;
     private final List<ScopedToolCallbackProvider> toolProviders;

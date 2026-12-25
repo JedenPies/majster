@@ -1,7 +1,9 @@
-package net.patrykdobrowolski.igor.config;
+package net.patrykdobrowolski.igor.adapter.homeassistant;
 
 import lombok.RequiredArgsConstructor;
 import net.patrykdobrowolski.igor.ai.ResilientMcpToolCallbackProvider;
+import net.patrykdobrowolski.igor.config.LoggingToolCallback;
+import net.patrykdobrowolski.igor.config.McpClientsConfig;
 import net.patrykdobrowolski.igor.security.AccessControlService;
 import net.patrykdobrowolski.igor.security.AuthorizedToolCallback;
 import org.springframework.ai.tool.ToolCallback;
@@ -9,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 import java.time.Duration;
 import java.util.function.Predicate;
@@ -16,6 +19,7 @@ import java.util.function.UnaryOperator;
 
 @Configuration
 @RequiredArgsConstructor
+@Profile("!no-ha")
 public class HomeAssistantMcpClientConfig {
 
     private final AccessControlService accessControlService;

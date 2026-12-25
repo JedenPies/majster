@@ -1,0 +1,7 @@
+package net.patrykdobrowolski.igor.adapter.completions.dto;
+
+public record ChatMessage(
+        String role,
+        String content
+) {
+}

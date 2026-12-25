@@ -1,4 +1,4 @@
-package net.patrykdobrowolski.igor.adapter.db;
+package net.patrykdobrowolski.igor.adapter.db.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,6 +25,8 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class AppUserEntity {
+
+    public static final UUID GUETS_ID = UUID.fromString("00000000-0000-0000-0000-000000000000");
 
     @Id
     @Column(name = "id", nullable = false, updatable = false)
