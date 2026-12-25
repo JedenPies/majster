@@ -2,6 +2,10 @@ package net.patrykdobrowolski.igor.adapter.db;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import net.patrykdobrowolski.igor.adapter.db.entity.AppUserEntity;
+import net.patrykdobrowolski.igor.adapter.db.entity.ExternalUserMappingEntity;
+import net.patrykdobrowolski.igor.adapter.db.repository.AppUserJpaRepository;
+import net.patrykdobrowolski.igor.adapter.db.repository.ExternalUserMappingJpaRepository;
 import net.patrykdobrowolski.igor.model.AppUser;
 import net.patrykdobrowolski.igor.model.ExternalUserMapping;
 import net.patrykdobrowolski.igor.model.ExternalUserSource;

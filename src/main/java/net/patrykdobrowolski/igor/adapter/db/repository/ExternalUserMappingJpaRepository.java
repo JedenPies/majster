@@ -1,5 +1,6 @@
-package net.patrykdobrowolski.igor.adapter.db;
+package net.patrykdobrowolski.igor.adapter.db.repository;
 
+import net.patrykdobrowolski.igor.adapter.db.entity.ExternalUserMappingEntity;
 import net.patrykdobrowolski.igor.model.ExternalUserSource;
 import org.springframework.data.jpa.repository.JpaRepository;
 

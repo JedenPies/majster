@@ -1,10 +1,16 @@
-package net.patrykdobrowolski.igor.adapter.rest;
+package net.patrykdobrowolski.igor.adapter.completions;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.RequiredArgsConstructor;
+import net.patrykdobrowolski.igor.adapter.completions.dto.ChatCompletionChoice;
+import net.patrykdobrowolski.igor.adapter.completions.dto.ChatCompletionRequest;
+import net.patrykdobrowolski.igor.adapter.completions.dto.ChatCompletionResponse;
+import net.patrykdobrowolski.igor.adapter.completions.dto.ChatMessage;
+import net.patrykdobrowolski.igor.adapter.completions.dto.ModelInfo;
+import net.patrykdobrowolski.igor.adapter.completions.dto.ModelListResponse;
+import net.patrykdobrowolski.igor.model.UnauthorizedException;
 import net.patrykdobrowolski.igor.model.AppUser;
+import net.patrykdobrowolski.igor.port.AuthorizationService;
 import net.patrykdobrowolski.igor.port.OrchestratorService;
-import net.patrykdobrowolski.igor.port.UserRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,29 +29,22 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/v1")
+@RequestMapping("/completions/v1")
+@RequiredArgsConstructor
 public class CompletionsResource {
 
     private static final String DEFAULT_MODEL_ID = "igor";
     private static final long MODEL_CREATED_AT = 1765045600L;
 
-    private final String expectedBearerToken;
-    private final OrchestratorService orchestratorService;
-    private final UserRepository userRepository;
+    private static final String BEARER_PREFIX = "Bearer ";
 
-    public CompletionsResource(
-            @Value("${igor.openai-api.token:}") String expectedBearerToken,
-            OrchestratorService orchestratorService, UserRepository userRepository
-    ) {
-        this.expectedBearerToken = expectedBearerToken;
-        this.orchestratorService = orchestratorService;
-        this.userRepository = userRepository;
-    }
+    private final OrchestratorService orchestratorService;
+    private final AuthorizationService authorizationService;
 
     @GetMapping("/models")
     public ModelListResponse listModels(
-            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization
-    ) {
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) throws UnauthorizedException {
+
         validateToken(authorization);
 
         ModelInfo igor = new ModelInfo(
@@ -60,8 +59,8 @@ public class CompletionsResource {
     @GetMapping("/models/{modelId}")
     public ModelInfo getModel(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
-            @PathVariable String modelId
-    ) {
+            @PathVariable String modelId) throws UnauthorizedException {
+
         validateToken(authorization);
 
         if (!DEFAULT_MODEL_ID.equals(modelId)) {
@@ -79,9 +78,9 @@ public class CompletionsResource {
     @PostMapping("/chat/completions")
     public ResponseEntity<?> createChatCompletion(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
-            @RequestBody ChatCompletionRequest request
-    ) {
-        validateToken(authorization);
+            @RequestBody ChatCompletionRequest request) throws UnauthorizedException {
+
+        AppUser caller = validateToken(authorization);
 
         if (Boolean.TRUE.equals(request.stream())) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -97,10 +96,7 @@ public class CompletionsResource {
                 ? request.model()
                 : DEFAULT_MODEL_ID;
 
-        AppUser caller = userRepository.findById(UUID.fromString("00000000-0000-0000-0000-000000000000")).orElse(null);
         String replyContent = orchestratorService.processMessage("REST", userPrompt, caller);
-
-//        String replyContent = "Odebrałem polecenie: \"" + userPrompt + "\". (Podłącz tutaj odpowiedź z ChatClienta).";
 
         ChatCompletionResponse response = new ChatCompletionResponse(
                 "chatcmpl-" + UUID.randomUUID(),
@@ -117,14 +113,13 @@ public class CompletionsResource {
         return ResponseEntity.ok(response);
     }
 
-    private void validateToken(String authorization) {
-        if (expectedBearerToken == null || expectedBearerToken.isBlank()) {
-            return; // Tymczasowo ułatwia lokalne testy, gdy token nie jest jeszcze ustawiony
-        }
-        String expectedHeader = "Bearer " + expectedBearerToken;
-        if (!expectedHeader.equals(authorization)) {
+    private AppUser validateToken(String authorization) throws UnauthorizedException {
+        if (authorization == null || authorization.length() <= BEARER_PREFIX.length()
+                || !authorization.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or missing Bearer token");
         }
+        String rawToken = authorization.substring(BEARER_PREFIX.length()).trim();
+        return authorizationService.validateToken(rawToken);
     }
 
     private String extractLastUserMessage(List<ChatMessage> messages) {
@@ -140,43 +135,4 @@ public class CompletionsResource {
         return null;
     }
 
-    public record ModelInfo(
-            String id,
-            String object,
-            long created,
-            @JsonProperty("owned_by") String ownedBy
-    ) {}
-
-    public record ModelListResponse(
-            String object,
-            List<ModelInfo> data
-    ) {}
-
-// --- /v1/chat/completions ---
-
-    public record ChatMessage(
-            String role,
-            String content
-    ) {}
-
-    public record ChatCompletionRequest(
-            String model,
-            List<ChatMessage> messages,
-            Boolean stream,
-            Double temperature
-    ) {}
-
-    public record ChatCompletionChoice(
-            int index,
-            ChatMessage message,
-            @JsonProperty("finish_reason") String finishReason
-    ) {}
-
-    public record ChatCompletionResponse(
-            String id,
-            String object,
-            long created,
-            String model,
-            List<ChatCompletionChoice> choices
-    ) {}
 }

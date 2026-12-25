@@ -1,4 +1,4 @@
-package net.patrykdobrowolski.igor.security;
+package net.patrykdobrowolski.igor.adapter.security;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

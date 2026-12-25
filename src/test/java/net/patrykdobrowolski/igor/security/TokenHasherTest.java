@@ -1,5 +1,7 @@
 package net.patrykdobrowolski.igor.security;
 
+import net.patrykdobrowolski.igor.adapter.security.TokenHasher;
+import net.patrykdobrowolski.igor.adapter.security.TokenSecurityProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
