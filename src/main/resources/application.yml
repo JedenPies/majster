@@ -67,3 +67,6 @@ igor:
 
   openai-api:
     token: ${IGOR_OPENAI_API_TOKEN:}
+  security:
+    tokens:
+      pepper: ${IGOR_TOKEN_PEPPER}

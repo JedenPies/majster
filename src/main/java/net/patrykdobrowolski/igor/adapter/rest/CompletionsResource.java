@@ -1,12 +1,9 @@
 package net.patrykdobrowolski.igor.adapter.rest;
 
-import net.patrykdobrowolski.igor.orchestrator.OrchestratorService;
-import net.patrykdobrowolski.igor.model.AppUser;
-import net.patrykdobrowolski.igor.port.UserRepository;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.util.List;
+import net.patrykdobrowolski.igor.model.AppUser;
+import net.patrykdobrowolski.igor.port.OrchestratorService;
+import net.patrykdobrowolski.igor.port.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -16,9 +13,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -98,7 +98,6 @@ public class CompletionsResource {
                 : DEFAULT_MODEL_ID;
 
         AppUser caller = userRepository.findById(UUID.fromString("00000000-0000-0000-0000-000000000000")).orElse(null);
-        // Tu wpinasz wywołanie swojego ChatClienta / OrchestratorService
         String replyContent = orchestratorService.processMessage("REST", userPrompt, caller);
 
 //        String replyContent = "Odebrałem polecenie: \"" + userPrompt + "\". (Podłącz tutaj odpowiedź z ChatClienta).";

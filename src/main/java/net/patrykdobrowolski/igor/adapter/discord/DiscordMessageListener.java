@@ -4,11 +4,11 @@ import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
-import net.patrykdobrowolski.igor.orchestrator.OrchestratorService;
 import net.patrykdobrowolski.igor.model.AppUser;
 import net.patrykdobrowolski.igor.model.ExternalUserSource;
-import net.patrykdobrowolski.igor.security.CallerContext;
+import net.patrykdobrowolski.igor.port.OrchestratorService;
 import net.patrykdobrowolski.igor.port.UserRepository;
+import net.patrykdobrowolski.igor.security.CallerContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
