@@ -30,15 +30,6 @@ spring:
     mcp:
       client:
         enabled: false
-#        name: igor-mcp-client
-#        version: 1.0.0
-#        request-timeout: 30s
-#        type: SYNC
-
-  http:
-    serviceclient:
-      music_assistant:
-        base-url: ${MUSIC_ASSISTANT_URL}
 
 discord:
   bot-token: ${DISCORD_BOT_TOKEN}
@@ -64,9 +55,10 @@ igor:
       base-url: ${home-assistant.base-url}
       endpoint: /api/mcp
       token: ${home-assistant.token}
-
-  openai-api:
-    token: ${IGOR_OPENAI_API_TOKEN:}
+  discord:
+    messaging:
+      channels:
+        domowy: ${DISCORD_HOME_CHANNEL_ID:}
   security:
     tokens:
       pepper: ${IGOR_TOKEN_PEPPER}

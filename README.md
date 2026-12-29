@@ -71,7 +71,12 @@ Przed uruchomieniem aplikacji zdefiniuj wymagane zmienne środowiskowe (lub zapi
 export DISCORD_BOT_TOKEN="twoj_token_bota_discord"
 export DISCORD_ALLOWED_USER_IDS="id_uzytkownika_1,id_uzytkownika_2"
 export OPENROUTER_API_KEY="twoj_klucz_openrouter"
+# Opcjonalnie: ID kanału "domowy", na który Igor może wysyłać wiadomości (narzędzie DiscordMessagingTool)
+export DISCORD_HOME_CHANNEL_ID="id_kanalu_domowego"
 ```
+
+> [!NOTE]
+> Gdy `DISCORD_BOT_TOKEN` jest pusty lub ma wartość domyślną (`twoj_token_bota_discord`), aplikacja startuje **bez** integracji z Discordem (bez beana JDA, listenera i narzędzi wysyłających wiadomości).
 
 ### 2. Start aplikacji
 

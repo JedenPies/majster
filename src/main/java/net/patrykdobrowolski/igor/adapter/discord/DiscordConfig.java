@@ -4,25 +4,24 @@ import lombok.extern.slf4j.Slf4j;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.requests.GatewayIntent;
+import net.patrykdobrowolski.igor.config.DiscordBotEnabledCondition;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
 
 @Slf4j
 @Configuration
 public class DiscordConfig {
 
+    /**
+     * Bean {@link JDA} powstaje wyłącznie przy skonfigurowanym tokenie ({@link DiscordBotEnabledCondition}).
+     * Bez tokenu nie powstają też komponenty od niego zależne, a aplikacja startuje bez Discorda.
+     */
     @Bean
-    public JDA jda(
-            @Value("${discord.bot-token}") String botToken,
-            DiscordMessageListener messageListener) {
-        
+    @Conditional(DiscordBotEnabledCondition.class)
+    public JDA jda(@Value("${discord.bot-token}") String botToken) {
         log.info("Inicjalizacja bota Discord (JDA)...");
-
-        if (botToken == null || botToken.isBlank() || botToken.equals("twoj_token_bota_discord")) {
-            log.warn("DISCORD_BOT_TOKEN nie został skonfigurowany lub jest domyślny. Discord Bot NIE zostanie uruchomiony poprawnie!");
-            return null;
-        }
 
         try {
             return JDABuilder.createDefault(botToken)
@@ -31,7 +30,6 @@ public class DiscordConfig {
                             GatewayIntent.DIRECT_MESSAGES,
                             GatewayIntent.MESSAGE_CONTENT
                     )
-                    .addEventListeners(messageListener)
                     .build();
         } catch (Exception e) {
             log.error("Nie udało się zainicjalizować bota Discord (JDA)", e);

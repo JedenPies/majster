@@ -8,7 +8,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
 @Component
-public class ClockTool implements AITool {
+public class ClockTool implements PublicAITool {
 
     @Tool(description = "Returns the current date and time in the Europe/Warsaw timezone.")
     public String currentTime() {

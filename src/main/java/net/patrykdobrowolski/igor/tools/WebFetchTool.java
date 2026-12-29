@@ -1,9 +1,8 @@
 package net.patrykdobrowolski.igor.tools;
 
+import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
@@ -11,10 +10,10 @@ import org.springframework.stereotype.Component;
 import java.net.URI;
 import java.time.Duration;
 
+@Slf4j
 @Component
-public class WebFetchTool implements AITool {
+public class WebFetchTool implements HouseholdAITool {
 
-    private static final Logger log = LoggerFactory.getLogger(WebFetchTool.class);
     private static final int MAX_CHARS = 12_000;
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 

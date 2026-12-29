@@ -1,8 +1,7 @@
 package net.patrykdobrowolski.igor.tools;
 
+import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.JsonNode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,10 +10,9 @@ import org.springframework.web.client.RestClient;
 
 import java.util.Locale;
 
+@Slf4j
 @Component
-public class WeatherTool implements AITool {
-
-    private static final Logger log = LoggerFactory.getLogger(WeatherTool.class);
+public class WeatherTool implements PublicAITool {
 
     private final RestClient restClient;
     private final double defaultLatitude;

@@ -12,6 +12,7 @@ import net.patrykdobrowolski.igor.model.ExternalUserSource;
 import net.patrykdobrowolski.igor.port.UserRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -39,5 +40,14 @@ public class JpaUserRepository implements UserRepository {
                     .map(ExternalUserMappingEntity::toDomain)
                     .map(ExternalUserMapping::appUser);
     }
-}
 
+    @Override
+    @Transactional
+    public List<ExternalUserMapping> findAllByUserSource(ExternalUserSource userSource) {
+        return userSource == null
+                ? List.of()
+                : externalUserMappingJpaRepository.findAllByUserSourceWithUser(userSource).stream()
+                    .map(ExternalUserMappingEntity::toDomain)
+                    .toList();
+    }
+}
