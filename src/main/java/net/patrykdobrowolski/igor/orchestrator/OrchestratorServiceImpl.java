@@ -53,4 +53,18 @@ public class OrchestratorServiceImpl implements OrchestratorService {
             return "Przepraszam, napotkałem problem podczas przetwarzania Twojego pytania: " + e.getMessage();
         }
     }
+
+    @Override
+    public String processAutonomousTask(AppUser user, String taskId, String instruction) {
+        String autonomousPrompt = """
+            [ZADANIE ZAPLANOWANE - WYBIŁA GODZINA]
+            Zostałeś wybudzony automatycznie w tle. Nikt nie przeczyta Twojej zwykłej odpowiedzi tekstowej — trafi ona wyłącznie do logów aplikacji.
+            Jeśli zadanie wymaga przekazania informacji lub przypomnienia człowiekowi, MUSISZ użyć odpowiedniego narzędzia komunikacyjnego (np. wysłać DM lub wiadomość na kanał Discorda).
+            Jeśli zadanie to wyłącznie cicha akcja w tle (np. sprawdzenie/wyłączenie urządzenia), wykonaj ją bez wysyłania zbędnych wiadomości.
+            Zleceniodawca: %s
+            Instrukcja zadania: %s
+            """.formatted(user.name(), instruction);
+
+        return processMessage("scheduled-" + taskId, autonomousPrompt, user);
+    }
 }

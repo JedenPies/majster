@@ -62,3 +62,9 @@ igor:
   security:
     tokens:
       pepper: ${IGOR_TOKEN_PEPPER}
+
+db-scheduler:
+  enabled: true
+  threads: 2
+  polling-interval: 10s
+  immediate-execution-enabled: true
