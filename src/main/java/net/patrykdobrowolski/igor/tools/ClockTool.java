@@ -13,6 +13,6 @@ public class ClockTool implements PublicAITool {
     @Tool(description = "Returns the current date and time in the Europe/Warsaw timezone.")
     public String currentTime() {
         return ZonedDateTime.now(ZoneId.of("Europe/Warsaw"))
-                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z"));
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss z, E"));
     }
 }

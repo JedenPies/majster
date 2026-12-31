@@ -55,6 +55,15 @@ weather:
   timezone: Europe/Warsaw
 
 igor:
+  memory:
+    extraction:
+      enabled: true
+      model: openai/gpt-4.1-mini
+      temperature: 0.0
+      debounce-delay: 45s
+      context-window-turns: 6
+      core-memory-limit: 15
+      buffer-retention-days: 7
   mcp:
     client-name: igor-mcp-client
     client-version: 1.0.0

@@ -22,7 +22,7 @@ public class IgorScheduledTaskConfig {
     @Bean
     OneTimeTask<IgorTaskPayload> igorWakeupTask(
             UserRepository userRepository,
-            ObjectProvider<OrchestratorService> orchestratorProvider
+            OrchestratorService orchestratorService
     ) {
 
         return Tasks.oneTime(IGOR_WAKEUP_TASK, IgorTaskPayload.class)
@@ -39,8 +39,7 @@ public class IgorScheduledTaskConfig {
                     log.info("Wybudzam Igora dla zadania {} (zlecił: {}): {}",
                             taskId, payload.requestedByName(), payload.instruction());
 
-                    String summary = orchestratorProvider.getObject()
-                            .processAutonomousTask(user, taskId, payload.instruction());
+                    String summary = orchestratorService.processAutonomousTask(user, taskId, payload.instruction());
 
                     log.info("Zadanie {} zakończone. Podsumowanie Igora: {}", taskId, summary);
                 });

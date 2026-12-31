@@ -5,14 +5,17 @@ import com.github.kagkarlsson.scheduler.SchedulerClient;
 import com.github.kagkarlsson.scheduler.task.TaskInstanceId;
 import com.github.kagkarlsson.scheduler.task.helper.OneTimeTask;
 import lombok.extern.slf4j.Slf4j;
+import net.patrykdobrowolski.igor.adapter.scheduler.DbSchedulerConfig;
 import net.patrykdobrowolski.igor.adapter.scheduler.IgorScheduledTaskConfig;
 import net.patrykdobrowolski.igor.adapter.scheduler.IgorTaskPayload;
+import net.patrykdobrowolski.igor.adapter.scheduler.ScheduledTaskDescriptors;
 import net.patrykdobrowolski.igor.model.AppUser;
 import net.patrykdobrowolski.igor.model.Role;
 import net.patrykdobrowolski.igor.security.CallerContext;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -33,11 +36,9 @@ public class SchedulerTool implements HouseholdAITool {
     private static final int MAX_ACTIVE_TASKS_PER_USER = 20;
 
     private final SchedulerClient schedulerClient;
-    private final OneTimeTask<IgorTaskPayload> igorWakeupTask;
 
-    public SchedulerTool(SchedulerClient schedulerClient, OneTimeTask<IgorTaskPayload> igorWakeupTask) {
+    public SchedulerTool(@Qualifier(DbSchedulerConfig.TASK_WRITER_SCHEDULER_CLIENT) SchedulerClient schedulerClient) {
         this.schedulerClient = schedulerClient;
-        this.igorWakeupTask = igorWakeupTask;
     }
 
     @Tool(description = "Planuje jednorazowe zadanie, które wybudzi Igora o wskazanej godzinie. " +
@@ -77,7 +78,7 @@ public class SchedulerTool implements HouseholdAITool {
         String taskId = UUID.randomUUID().toString().substring(0, 8);
         IgorTaskPayload payload = new IgorTaskPayload(user.uuid(), user.name(), instruction.trim());
 
-        schedulerClient.schedule(igorWakeupTask.instance(taskId, payload), runAt);
+        schedulerClient.scheduleIfNotExists(ScheduledTaskDescriptors.IGOR_WAKEUP.instance(taskId).data(payload).build(), runAt);
         log.info("Zaplanowano zadanie {} dla {} na {}: {}", taskId, user.name(), runAt, instruction);
 
         return "Zaplanowano zadanie ID: %s na %s (%s)".formatted(
@@ -87,12 +88,15 @@ public class SchedulerTool implements HouseholdAITool {
         );
     }
 
-    @Tool(description = "Zwraca listę zaplanowanych, oczekujących zadań wraz z ich ID, terminami i treścią.")
+    @Tool(description = "Planuje jednorazowe zadanie, które wybudzi Igora o wskazanej godzinie. " +
+            "Używaj WYŁĄCZNIE wtedy, gdy użytkownik wprost prosi o ustawienie przypomnienia lub wykonanie akcji o konkretnej godzinie — " +
+            "NIGDY nie wywołuj przy luźnej wzmiance o planach (np. 'w niedzielę idziemy do teatru'). " +
+            "Przed wywołaniem upewnij się co do dokładnej daty i godziny z kalendarza/zegara.")
     public String listScheduledTasks(ToolContext toolContext) {
         AppUser user = CallerContext.resolve(toolContext);
 
         List<String> lines = schedulerClient
-                .getScheduledExecutionsForTask(IgorScheduledTaskConfig.IGOR_WAKEUP_TASK, IgorTaskPayload.class)
+                .getScheduledExecutionsForTask(ScheduledTaskDescriptors.IGOR_WAKEUP.getTaskName(), IgorTaskPayload.class)
                 .stream()
                 .filter(exec -> user.role() == Role.ADMIN || user.uuid().equals(exec.getData().appUserId()))
                 .sorted(Comparator.comparing(ScheduledExecution::getExecutionTime))

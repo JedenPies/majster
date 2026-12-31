@@ -1,6 +1,7 @@
 package net.patrykdobrowolski.igor.config;
 
 import lombok.extern.slf4j.Slf4j;
+import net.patrykdobrowolski.igor.ai.ScopedToolCallbackProvider;
 import net.patrykdobrowolski.igor.model.Memory;
 import net.patrykdobrowolski.igor.model.MemoryScope;
 import net.patrykdobrowolski.igor.model.MemoryStatus;
@@ -23,10 +24,10 @@ import java.util.UUID;
 public class ToolDiagnosticsConfig {
 
     @Bean
-    ApplicationRunner logRegisteredTools(List<ToolCallbackProvider> providers) {
+    ApplicationRunner logRegisteredTools(List<ScopedToolCallbackProvider> providers) {
         return args -> {
             log.info("=== Zarejestrowane narzędzia AI ({} providerów) ===", providers.size());
-            for (ToolCallbackProvider provider : providers) {
+            for (ScopedToolCallbackProvider provider : providers) {
                 for (ToolCallback callback : provider.getToolCallbacks()) {
                     ToolDefinition def = callback.getToolDefinition();
                     log.info("Tool: {} | Opis: {} | Schema: {}",
