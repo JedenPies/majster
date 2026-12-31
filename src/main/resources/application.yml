@@ -55,6 +55,15 @@ weather:
   timezone: Europe/Warsaw
 
 igor:
+  web-search:
+    enabled: ${WEB_SEARCH_ENABLED:true}
+    max-results: 5
+    max-snippet-chars: 300
+    brave:
+      base-url: https://api.search.brave.com
+      api-key: ${BRAVE_SEARCH_API_KEY:}
+      connect-timeout: 3s
+      read-timeout: 6s
   memory:
     extraction:
       enabled: true
