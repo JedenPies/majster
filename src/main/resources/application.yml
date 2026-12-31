@@ -22,11 +22,21 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
   ai:
+    model:
+      chat: openai
+      embedding: ollama
     openai:
       base-url: https://openrouter.ai/api/v1
       api-key: ${OPENROUTER_API_KEY}
       chat:
         model: openai/gpt-4o-mini
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        model: qwen3-embedding:0.6b
+        keep-alive: 5m
+      init:
+        pull-model-strategy: never
     mcp:
       client:
         enabled: false

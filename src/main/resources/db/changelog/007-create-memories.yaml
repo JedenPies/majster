@@ -1,0 +1,41 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-enable-pgvector
+      author: patryk
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: CREATE EXTENSION IF NOT EXISTS vector;
+
+  - changeSet:
+      id: 007-create-memories-table
+      author: patryk
+      dbms: postgresql
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE memories (
+                  id            UUID         NOT NULL,
+                  scope         VARCHAR(20)  NOT NULL,
+                  owner_user_id UUID         NOT NULL,
+                  subject       VARCHAR(100) NOT NULL,
+                  content       TEXT         NOT NULL,
+                  embedding     vector(1024) NOT NULL,
+                  is_core       BOOLEAN      NOT NULL DEFAULT FALSE,
+                  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+                  superseded_by UUID,
+                  expires_at    TIMESTAMPTZ,
+                  created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                  updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+                  CONSTRAINT pk_memories PRIMARY KEY (id),
+                  CONSTRAINT fk_memories_owner FOREIGN KEY (owner_user_id) REFERENCES app_users (id),
+                  CONSTRAINT fk_memories_superseded_by FOREIGN KEY (superseded_by) REFERENCES memories (id),
+                  CONSTRAINT chk_memories_scope CHECK (scope IN ('USER_PRIVATE', 'HOUSEHOLD')),
+                  CONSTRAINT chk_memories_status CHECK (status IN ('ACTIVE', 'SUPERSEDED', 'EXPIRED'))
+              );
+
+              CREATE INDEX idx_memories_active_scope
+                  ON memories (status, scope, owner_user_id);
+
+              CREATE INDEX idx_memories_embedding
+                  ON memories USING hnsw (embedding vector_cosine_ops);

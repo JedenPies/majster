@@ -8,12 +8,12 @@ databaseChangeLog:
             columns:
               - column:
                   name: task_name
-                  type: text
+                  type: varchar(255)
                   constraints:
                     nullable: false
               - column:
                   name: task_instance
-                  type: text
+                  type: varchar(255)
                   constraints:
                     nullable: false
               - column:
@@ -31,7 +31,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: picked_by
-                  type: text
+                  type: varchar(255)
               - column:
                   name: last_success
                   type: timestamp with time zone

@@ -4,6 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.patrykdobrowolski.igor.ai.ScopedToolCallbackProvider;
 import net.patrykdobrowolski.igor.model.AppUser;
+import net.patrykdobrowolski.igor.model.Memory;
+import net.patrykdobrowolski.igor.model.Role;
+import net.patrykdobrowolski.igor.port.MemoryRepository;
 import net.patrykdobrowolski.igor.port.OrchestratorService;
 import net.patrykdobrowolski.igor.security.CallerContext;
 import org.springframework.ai.chat.client.ChatClient;
@@ -13,13 +16,17 @@ import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class OrchestratorServiceImpl implements OrchestratorService {
 
+    private static final int CORE_MEMORY_LIMIT = 15;
+
     private final ChatClient chatClient;
+    private final MemoryRepository memoryRepository;
     private final List<ScopedToolCallbackProvider> toolProviders;
 
     /**
@@ -40,8 +47,14 @@ public class OrchestratorServiceImpl implements OrchestratorService {
                 .flatMap(provider -> Arrays.stream(provider.getToolCallbacks()))
                 .toArray(ToolCallback[]::new);
 
+        String coreMemoryBlock = loadCoreMemoryBlock(caller);
+
         try {
             return this.chatClient.prompt()
+                    .system(s -> s
+                            .param("callerName", caller.name())
+                            .param("callerRole", caller.role().name())
+                            .param("coreMemoryBlock", coreMemoryBlock))
                     .tools((Object[]) activeCallbacks)
                     .user(message)
                     .advisors(SessionAdvisors.session(conversationId))
@@ -66,5 +79,23 @@ public class OrchestratorServiceImpl implements OrchestratorService {
             """.formatted(user.name(), instruction);
 
         return processMessage("scheduled-" + taskId, autonomousPrompt, user);
+    }
+
+    private String loadCoreMemoryBlock(AppUser caller) {
+        if (caller.role() == Role.GUEST) {
+            return "";
+        }
+        try {
+            List<Memory> coreMemories = memoryRepository.findCoreMemories(caller.uuid(), CORE_MEMORY_LIMIT);
+            if (coreMemories.isEmpty()) {
+                return "";
+            }
+            return "\nPamięć podręczna (zawsze aktywne fakty):\n" + coreMemories.stream()
+                    .map(m -> "- [ID: %s | %s] %s".formatted(m.id(), m.subject(), m.content()))
+                    .collect(Collectors.joining("\n"));
+        } catch (Exception e) {
+            log.warn("Nie udało się załadować pamięci podręcznej dla {}", caller.name(), e);
+            return "";
+        }
     }
 }

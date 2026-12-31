@@ -12,5 +12,6 @@
     <include file="003-seed-initial-data.sql" relativeToChangelogFile="true"/>
     <include file="004-create-api-tokens.yaml" relativeToChangelogFile="true"/>
     <include file="006-db-scheduler-tables.yaml" relativeToChangelogFile="true"/>
+    <include file="007-create-memories.yaml" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>
