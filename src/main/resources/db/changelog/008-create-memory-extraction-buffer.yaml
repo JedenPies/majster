@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: 008-create-memory-extraction-buffer
+      author: patryk
+      changes:
+        - createTable:
+            tableName: memory_extraction_buffer
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: conversation_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: speaker_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_message
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: assistant_message
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: occurred_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: processed
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: memory_extraction_buffer
+            indexName: idx_memory_buffer_conv_proc_time
+            columns:
+              - column:
+                  name: conversation_id
+              - column:
+                  name: processed
+              - column:
+                  name: occurred_at
+        - createIndex:
+            tableName: memory_extraction_buffer
+            indexName: idx_memory_buffer_proc_time
+            columns:
+              - column:
+                  name: processed
+              - column:
+                  name: occurred_at

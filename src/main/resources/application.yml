@@ -22,11 +22,21 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.xml
   ai:
+    model:
+      chat: openai
+      embedding: ollama
     openai:
       base-url: https://openrouter.ai/api/v1
       api-key: ${OPENROUTER_API_KEY}
       chat:
         model: openai/gpt-4o-mini
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      embedding:
+        model: qwen3-embedding:0.6b
+        keep-alive: 5m
+      init:
+        pull-model-strategy: never
     mcp:
       client:
         enabled: false
@@ -45,6 +55,15 @@ weather:
   timezone: Europe/Warsaw
 
 igor:
+  memory:
+    extraction:
+      enabled: true
+      model: openai/gpt-4.1-mini
+      temperature: 0.0
+      debounce-delay: 45s
+      context-window-turns: 6
+      core-memory-limit: 15
+      buffer-retention-days: 7
   mcp:
     client-name: igor-mcp-client
     client-version: 1.0.0

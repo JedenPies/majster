@@ -21,11 +21,6 @@ USER spring:spring
 
 COPY --from=builder /app/target/igor-*.jar app.jar
 
-# Wymagane zmienne środowiskowe (podaj przy uruchomieniu, np. --env-file .env):
-#   DISCORD_BOT_TOKEN, DISCORD_ALLOWED_USER_IDS, OPENROUTER_API_KEY, HA_URL, HA_TOKEN, MUSIC_ASSISTANT_URL
-# Opcjonalne:
-#   MUSIC_ASSISTANT_TOKEN, IGOR_OPENAI_API_TOKEN
-
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
