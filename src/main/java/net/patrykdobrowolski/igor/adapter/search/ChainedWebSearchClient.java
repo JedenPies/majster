@@ -24,7 +24,6 @@ public class ChainedWebSearchClient implements WebSearchClient {
     @Override
     public List<WebSearchResult> search(WebSearchRequest request) {
         Exception lastError = null;
-
         for (WebSearchProvider provider : providers) {
             if (!provider.isAvailable()) {
                 continue;

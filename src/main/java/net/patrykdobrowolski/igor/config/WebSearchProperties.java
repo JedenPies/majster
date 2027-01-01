@@ -8,6 +8,7 @@ import java.time.Duration;
 public record WebSearchProperties(
         boolean enabled,
         BraveProperties brave,
+        TavilyProperties tavily,
         int maxResults,
         int maxSnippetChars
 ) {
@@ -29,6 +30,26 @@ public record WebSearchProperties(
                     "",
                     Duration.ofSeconds(3),
                     Duration.ofSeconds(6)
+            );
+        }
+
+        public boolean hasApiKey() {
+            return apiKey != null && !apiKey.isBlank();
+        }
+    }
+
+    public record TavilyProperties(
+            String baseUrl,
+            String apiKey,
+            Duration connectTimeout,
+            Duration readTimeout
+    ) {
+        public static TavilyProperties defaults() {
+            return new TavilyProperties(
+                    "https://api.tavily.com",
+                    "",
+                    Duration.ofSeconds(3),
+                    Duration.ofSeconds(8)
             );
         }
 
