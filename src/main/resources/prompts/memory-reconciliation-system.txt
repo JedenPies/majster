@@ -9,5 +9,5 @@ Porównaj NOWEGO KANDYDATA z listą ISTNIEJĄCYCH PODOBNYCH WSPOMNIEŃ (wraz z i
 
 Zasady:
 - Kopiuj UUID do targetIds dokładnie znak po znaku z podanej listy.
-- Przy ADD, MERGE i SUPERSEDE zawsze ustaw krótkie finalSubject (1-2 słowa, bez czasowników) i pełne finalContent w 3. osobie.
+- Przy ADD, MERGE i SUPERSEDE zawsze ustaw w finalSubject wyłącznie imię osoby (np. "Patryk", "Ania", "Rodzice") lub nazwę konkretnego obiektu w domu ("Dom", "Zmywarka") — NIGDY temat ani kategorię (np. NIE "Gra w piłkę", NIE "Dzieciństwo").
 - Jeśli jedyną zmianą byłoby przepisanie istniejącego rekordu bez nowej wartości informacyjnej, wybierz IGNORE.
